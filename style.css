@@ -332,12 +332,8 @@ button {
 
 /* Aksesibilitas: hormati preferensi pengurangan gerak */
 @media (prefers-reduced-motion: reduce) {
-    body::before { animation: none; }
-    *, *::before, *::after {
+    html {
         scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
     }
 }
 
@@ -411,18 +407,4 @@ button {
     outline: 2px solid #f8c9ff;
     outline-offset: 5px;
     border-radius: 1.25rem;
-}
-
-@media (max-width: 640px) {
-    .flip-card {
-        height: 245px;
-        min-height: 245px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .flip-card-inner {
-        transition-duration: .01ms;
-        -webkit-transition-duration: .01ms;
-    }
 }
