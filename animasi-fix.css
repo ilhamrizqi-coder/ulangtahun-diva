@@ -1,0 +1,88 @@
+/* PATCH ANIMASI - tambahkan setelah style.css di index.html */
+
+/* Gerakan dekorasi */
+@keyframes fixFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+@keyframes fixWiggle {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  25% { transform: rotate(3deg) scale(1.03); }
+  50% { transform: rotate(-2deg) scale(1.01); }
+  75% { transform: rotate(2deg) scale(1.03); }
+}
+@keyframes fixPulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(251,191,36,.4), 0 0 40px rgba(244,63,94,.2); }
+  50% { box-shadow: 0 0 35px rgba(251,191,36,.8), 0 0 60px rgba(244,63,94,.5); }
+}
+@keyframes fixFlame {
+  0% { transform: scale(1) rotate(-2deg); opacity: .95; }
+  50% { transform: scale(1.08,.94) rotate(2deg); opacity: 1; }
+  100% { transform: scale(.96,1.05) rotate(-1deg); opacity: .9; }
+}
+
+.animate-wiggle { animation: fixWiggle 2.2s ease-in-out infinite !important; }
+.animate-float-slow { animation: fixFloat 6s ease-in-out infinite !important; }
+.animate-float-fast { animation: fixFloat 3.5s ease-in-out infinite !important; }
+.animate-pulse-glow { animation: fixPulseGlow 2.5s ease-in-out infinite !important; }
+
+/* Kado: class di HTML adalah gift-container dan gift-lid */
+.gift-lid {
+  transform-origin: center center;
+  transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .5s ease !important;
+}
+.gift-container:hover .gift-lid { transform: translateY(-14px) rotate(-5deg); }
+.gift-opened .gift-lid { transform: translateY(-120px) rotate(-25deg); opacity: 0; }
+
+/* Api lilin */
+.flame {
+  position: relative;
+  width: 15px;
+  height: 23px;
+  border-radius: 55% 55% 48% 48%;
+  background: radial-gradient(ellipse at 50% 72%, #fffde7 0 13%, #fde68a 28%, #f59e0b 58%, #fb7185 78%, transparent 80%);
+  filter: drop-shadow(0 0 7px rgba(251,191,36,.85));
+  transform-origin: center bottom;
+  animation: fixFlame .6s ease-in-out infinite alternate !important;
+}
+.flame-inner {
+  position: absolute;
+  left: 5px;
+  bottom: 1px;
+  width: 5px;
+  height: 11px;
+  border-radius: 50% 50% 45% 45%;
+  background: #fffde7;
+}
+
+/* Kartu doa - pertahankan efek flip 3D */
+.flip-card { perspective: 1200px; -webkit-perspective: 1200px; }
+.flip-card-inner {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 850ms cubic-bezier(.2,.75,.25,1) !important;
+  -webkit-transition: -webkit-transform 850ms cubic-bezier(.2,.75,.25,1) !important;
+}
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+.flip-card-front, .flip-card-back {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flip-card-front { transform: rotateY(0deg) translateZ(1px); }
+.flip-card-back { transform: rotateY(180deg) translateZ(1px); }
+
+/* Jika sistem/browser mengaktifkan Reduce Motion, animasi dekorasi website ini tetap berjalan. */
+@media (prefers-reduced-motion: reduce) {
+  .balloon { animation: riseUp 18s linear forwards !important; }
+  .flame { animation: fixFlame .6s ease-in-out infinite alternate !important; }
+  .animate-wiggle { animation: fixWiggle 2.2s ease-in-out infinite !important; }
+  .animate-float-slow { animation: fixFloat 6s ease-in-out infinite !important; }
+  .animate-float-fast { animation: fixFloat 3.5s ease-in-out infinite !important; }
+  .animate-pulse-glow { animation: fixPulseGlow 2.5s ease-in-out infinite !important; }
+  .flip-card-inner { transition: transform 850ms cubic-bezier(.2,.75,.25,1) !important; }
+  #zonaSeruEmbedded .hero-sparkles { animation: sparkle 2s ease-in-out infinite alternate !important; }
+  #zonaSeruEmbedded .fortune-wheel { transition: transform 4s cubic-bezier(.12,.78,.12,1) !important; }
+}
