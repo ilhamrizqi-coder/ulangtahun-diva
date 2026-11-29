@@ -693,23 +693,6 @@
         const WISHES_STORAGE_KEY = 'bday_wishes_diparptr_24';
         const AMEN_COUNT_STORAGE_KEY = 'bday_amen_count_diparptr_24';
 
-        const defaultWishes = [
-            {
-                id: 'wish-default-1',
-                author: 'ilhamrizqial',
-                text: 'Selamat ulang tahun ke-24 diparptr! Semoga di usia yang baru ini segala urusan dilancarkan, rezeki makin berkah, sehat selalu, dan semua impian yang disemogakan segera terwujud. Aamiin! ✨',
-                amens: 24,
-                isDefault: true
-            },
-            {
-                id: 'wish-default-2',
-                author: 'diparptr',
-                text: 'Bismillah, di usia ke-24 ini semoga bisa menjadi pribadi yang lebih kuat, lebih bahagia, dikelilingi hal-hal baik, dan setiap langkah selalu dalam lindungan-Nya. 🤲🌟',
-                amens: 12,
-                isDefault: true
-            }
-        ];
-
         let wishesList = [];
         let totalAmenClicks = 0;
 
