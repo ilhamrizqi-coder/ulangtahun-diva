@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun! 🎉</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes (Script), Playfair Display (Serif), Plus Jakarta Sans (Clean Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        party: {
+                            dark: '#140c24',
+                            purple: '#2d1654',
+                            magenta: '#9d174d',
+                            gold: '#fbbf24',
+                            amber: '#f59e0b',
+                            rose: '#fb7185'
+                        }
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'float-fast': 'float 3.5s ease-in-out infinite',
+                        'wiggle': 'wiggle 2.2s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2.5s infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-16px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg) scale(1)' },
+                            '25%': { transform: 'rotate(3deg) scale(1.03)' },
+                            '50%': { transform: 'rotate(-2deg) scale(1.01)' },
+                            '75%': { transform: 'rotate(2deg) scale(1.03)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(251, 191, 36, 0.4), 0 0 40px rgba(244, 63, 94, 0.2)' },
+                            '50%': { boxShadow: '0 0 35px rgba(251, 191, 36, 0.8), 0 0 60px rgba(244, 63, 94, 0.5)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+        <link rel="stylesheet" href="style.css">
+
+</head>
+<body class="font-sans antialiased selection:bg-amber-400 selection:text-purple-950">
+
+    <!-- Canvas for Fireworks & Confetti -->
+    <canvas id="celebrationCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+    <!-- Floating Decorative Balloons Container -->
+    <div id="balloonsContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Floating Top Controls (Audio Toggle & Customize Button) -->
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2.5">
+        <button id="audioToggleBtn" onclick="toggleAudio()" title="Putar / Matikan Lagu"
+            class="glass-card px-3.5 py-2.5 rounded-full flex items-center gap-2 text-sm font-medium text-amber-200 hover:bg-white/15 active:scale-95 transition-all shadow-lg">
+            <span id="audioIcon" class="text-lg">🔇</span>
+            <span id="audioLabel" class="hidden sm:inline">Musik Off</span>
+        </button>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 1: HALAMAN PEMBUKA / LAYAR KADO INTERAKTIF
+    ====================================================================== -->
+    <section id="introScreen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 text-center transition-all duration-700 bg-gradient-to-b from-[#230e42] via-[#17092e] to-[#0d051a]">
+        <!-- Glowing ambient circles -->
+        <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-fuchsia-600/25 rounded-full blur-3xl -top-10 -left-10 pointer-events-none"></div>
+        <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-amber-500/20 rounded-full blur-3xl bottom-0 right-0 pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-md w-full flex flex-col items-center">
+            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-5 animate-pulse">
+                ✨ Ada Kejutan Spesial Untukmu ✨
+            </span>
+
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-white mb-2 leading-tight">
+                Hai, <span id="introRecipientName" class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-rose-300">diparptr</span>!
+            </h1>
+            <p class="text-purple-200/80 text-sm sm:text-base mb-8">
+                Sebuah bingkisan kebahagiaan telah tiba. Ketuk kotak kado atau tombol di bawah untuk membukanya!
+            </p>
+
+            <!-- Interactive Animated SVG 3D-Style Gift Box -->
+            <div id="giftBoxWrapper" onclick="openSurprise()" class="gift-container cursor-pointer mb-9 select-none">
+                <div class="gift-box-wrapper animate-wiggle relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+                    <!-- Radial glow behind gift -->
+                    <div class="absolute inset-4 bg-gradient-to-tr from-amber-400/40 to-rose-500/40 rounded-full blur-2xl"></div>
+                    
+                    <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_20px_25px_rgba(0,0,0,0.6)] overflow-visible">
+                        <defs>
+                            <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f43f5e"/>
+                                <stop offset="100%" stop-color="#9f1239"/>
+                            </linearGradient>
+                            <linearGradient id="lidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fb7185"/>
+                                <stop offset="100%" stop-color="#be123c"/>
+                            </linearGradient>
+                            <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="50%" stop-color="#fbbf24"/>
+                                <stop offset="100%" stop-color="#d97706"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Gift Base -->
+                        <rect x="40" y="92" width="140" height="105" rx="14" fill="url(#boxGrad)"/>
+                        <!-- Box Shadow under lid -->
+                        <rect x="40" y="92" width="140" height="14" fill="rgba(0,0,0,0.22)"/>
+                        <!-- Vertical Gold Ribbon on Base -->
+                        <rect x="96" y="92" width="28" height="105" fill="url(#ribbonGold)"/>
+
+                        <!-- Gift Lid Group (Animates upward when opened) -->
+                        <g class="gift-lid">
+                            <!-- Lid Box -->
+                            <rect x="30" y="64" width="160" height="32" rx="10" fill="url(#lidGrad)"/>
+                            <!-- Lid Gold Ribbon -->
+                            <rect x="96" y="64" width="28" height="32" fill="url(#ribbonGold)"/>
+                            <!-- Left Bow Loop -->
+                            <path d="M110 64 C 75 20, 45 45, 96 64 Z" fill="url(#ribbonGold)"/>
+                            <!-- Right Bow Loop -->
+                            <path d="M110 64 C 145 20, 175 45, 124 64 Z" fill="url(#ribbonGold)"/>
+                            <!-- Center Knot -->
+                            <circle cx="110" cy="62" r="10" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+                        </g>
+
+                        <!-- Sparkles around gift -->
+                        <circle cx="28" cy="48" r="3.5" fill="#fde047" class="animate-ping"/>
+                        <circle cx="192" cy="52" r="3" fill="#fb7185" class="animate-ping" style="animation-delay: 0.6s"/>
+                        <circle cx="185" cy="155" r="2.5" fill="#fde047" class="animate-pulse"/>
+                    </svg>
+                </div>
+            </div>
+
+            <button onclick="openSurprise()"
+                class="animate-pulse-glow group relative inline-flex items-center justify-center gap-3 px-8 py-4 text-base sm:text-lg font-bold text-purple-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                <span>🎁 Buka Kejutan!</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         MAIN CELEBRATION CONTENT (Revealed after opening gift)
+    ====================================================================== -->
+    <main id="mainCelebration" class="hidden opacity-0 transition-opacity duration-1000 relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-24">
+        
+        <!-- HERO GREETING HEADER -->
+        <header class="text-center mb-12 sm:mb-16">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-amber-300/30 text-amber-300 text-xs sm:text-sm font-medium mb-4 backdrop-blur-md">
+                <span>🥳 Hari Istimewa Telah Tiba</span>
+                <span id="ageBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-purple-950 font-bold text-xs">Ke-24</span>
+            </div>
+
+            <h1 class="font-script text-5xl sm:text-7xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 drop-shadow-[0_4px_20px_rgba(251,191,36,0.35)] py-2 leading-tight">
+                Selamat Ulang Tahun!
+            </h1>
+
+            <!-- Fancy Luxury Name Spotlight -->
+            <div class="relative inline-flex flex-col items-center justify-center mt-2 mb-2 px-6 py-3">
+                <!-- Soft ambient radial aura behind the name -->
+                <div class="absolute inset-0 bg-gradient-to-r from-amber-400/20 via-rose-500/25 to-purple-500/20 blur-2xl rounded-full pointer-events-none"></div>
+
+                <!-- Decorative Top Crown / Sparkle Divider -->
+                <div class="relative flex items-center gap-3 mb-1.5">
+                    <span class="h-[1.5px] w-10 sm:w-16 bg-gradient-to-r from-transparent to-amber-300/80 rounded-full"></span>
+                    <span class="text-base sm:text-lg animate-bounce" style="animation-duration: 2.6s;">👑</span>
+                    <span class="h-[1.5px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-amber-300/80 rounded-full"></span>
+                </div>
+
+                <!-- Main Recipient Name with Shimmer & Side Sparkles -->
+                <div class="relative flex items-center justify-center gap-2.5 sm:gap-4">
+                    <span class="text-amber-300 text-lg sm:text-2xl animate-pulse select-none">✦</span>
+                    <h2 id="mainRecipientName" class="hero-name-fancy font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-wider px-1 pb-1">
+                        diparptr
+                    </h2>
+                    <span class="text-rose-300 text-lg sm:text-2xl animate-pulse select-none" style="animation-delay: 0.7s;">✦</span>
+                </div>
+
+                <!-- Decorative Bottom Glowing Underline -->
+                <div class="relative mt-2 flex items-center gap-2">
+                    <span class="h-[2px] w-14 sm:w-24 bg-gradient-to-r from-transparent via-amber-300 to-rose-400 rounded-full"></span>
+                    <span class="w-2 h-2 rotate-45 bg-amber-300 shadow-[0_0_10px_#fde047]"></span>
+                    <span class="h-[2px] w-14 sm:w-24 bg-gradient-to-l from-transparent via-amber-300 to-rose-400 rounded-full"></span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="launchGrandFireworks()"
+                    class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white font-semibold text-sm shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                    <span>🎆 Rayakan Kembang Api</span>
+                </button>
+                <a href="#zonaSeruEmbedded"
+                    class="px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 hover:brightness-110 text-white font-semibold text-sm shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                    <span>🎪 Lihat Zona Seru</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- SECTION 2 & 3: INTERACTIVE BIRTHDAY CAKE + PERSONAL GREETING CARD -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16">
+            
+            <!-- Left Column: Interactive Birthday Cake with Candle -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute -top-16 -right-16 w-40 h-40 bg-amber-400/15 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <span id="cakeSectionBadge" class="text-xs uppercase tracking-widest text-amber-300/90 font-semibold mb-1">
+                    Make a Wish ✨
+                </span>
+                <h3 id="cakeSectionTitle" class="font-serif text-xl font-bold text-white mb-6">
+                    Pejamkan Mata & Tiup Lilinnya
+                </h3>
+
+                <!-- Interactive Cake Illustration -->
+                <div id="cakeContainer" onclick="blowCandle()" class="relative w-64 h-64 flex flex-col items-center justify-end cursor-pointer select-none group my-2 transition-all duration-500" title="Klik untuk meniup lilin!">
+                    
+                    <!-- Candle & Flame Assembly -->
+
+<!-- Candle & Flame Assembly: Number 24 -->
+<div class="relative flex flex-col items-center justify-center z-20 -mb-2">
+
+    <!-- Smoke -->
+    <div id="smoke1" class="smoke absolute -top-6 left-1/3"></div>
+    <div id="smoke2" class="smoke absolute -top-8 left-1/2"></div>
+    <div id="smoke3" class="smoke absolute -top-5 right-1/3"></div>
+
+    <!-- Two Flames -->
+    <div id="candleFlame"
+         class="flex items-end justify-center gap-8 mb-1 transition-all duration-300">
+
+        <div class="flame">
+            <div class="flame-inner"></div>
+        </div>
+
+        <div class="flame">
+            <div class="flame-inner"></div>
+        </div>
+
+    </div>
+
+    <!-- Number Candles: 2 and 4 Side by Side -->
+    <div class="flex flex-row items-end justify-center gap-1">
+
+        <!-- Candle Number 2 -->
+        <div style="
+            font-family: Georgia, serif;
+            font-size: 76px;
+            font-weight: 900;
+            line-height: 0.85;
+            background: linear-gradient(135deg, #fda4af, #fff1f2, #fb7185);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 1px #fda4af;
+            filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.3));
+        ">2</div>
+
+        <!-- Candle Number 4 -->
+        <div style="
+            font-family: Georgia, serif;
+            font-size: 76px;
+            font-weight: 900;
+            line-height: 0.85;
+            background: linear-gradient(135deg, #fda4af, #fff1f2, #fb7185);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 1px #fda4af;
+            filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.3));
+        ">4</div>
+
+    </div>
+
+                        <!-- Candle Wick -->
+                        <div class="w-1 h-2.5 bg-gray-800 rounded-t-full"></div>
+
+                        <!-- Striped Candle Body -->
+                        <div class="w-4 h-14 rounded-t-md bg-gradient-to-b from-rose-400 via-white to-rose-400 border border-rose-200/50 shadow-md relative overflow-hidden">
+                            <div class="w-full h-2 bg-rose-500/70 rotate-12 mt-2"></div>
+                            <div class="w-full h-2 bg-rose-500/70 rotate-12 mt-3"></div>
+                            <div class="w-full h-2 bg-rose-500/70 rotate-12 mt-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- SVG Layered Luxury Birthday Cake -->
+                    <svg viewBox="0 0 260 175" class="w-full h-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)] z-10">
+                        <defs>
+                            <linearGradient id="cakeTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#f472b6"/>
+                                <stop offset="50%" stop-color="#fb7185"/>
+                                <stop offset="100%" stop-color="#e11d48"/>
+                            </linearGradient>
+                            <linearGradient id="cakeBottomGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#8b5cf6"/>
+                                <stop offset="50%" stop-color="#a855f7"/>
+                                <stop offset="100%" stop-color="#7e22ce"/>
+                            </linearGradient>
+                            <linearGradient id="frostingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="100%" stop-color="#fef3c7"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Cake Stand / Plate -->
+                        <ellipse cx="130" cy="158" rx="118" ry="12" fill="#e2e8f0"/>
+                        <ellipse cx="130" cy="155" rx="112" ry="9" fill="#ffffff"/>
+                        <rect x="115" y="158" width="30" height="10" rx="3" fill="#cbd5e1"/>
+
+                        <!-- Bottom Tier -->
+                        <rect x="38" y="96" width="184" height="58" rx="14" fill="url(#cakeBottomGrad)"/>
+                        <!-- Gold Dots on Bottom Tier -->
+                        <circle cx="62" cy="134" r="4" fill="#fde047"/>
+                        <circle cx="96" cy="134" r="4" fill="#fde047"/>
+                        <circle cx="130" cy="134" r="4" fill="#fde047"/>
+                        <circle cx="164" cy="134" r="4" fill="#fde047"/>
+                        <circle cx="198" cy="134" r="4" fill="#fde047"/>
+
+                        <!-- Bottom Tier Dripping Frosting -->
+                        <path d="M38 104 Q 38 94 50 94 L 210 94 Q 222 94 222 104 L 222 112 Q 212 122 204 111 Q 194 126 184 111 Q 174 123 164 111 Q 154 127 144 111 Q 130 124 116 111 Q 104 126 94 111 Q 82 122 72 111 Q 60 125 48 111 Q 42 116 38 112 Z" fill="url(#frostingGrad)"/>
+
+                        <!-- Top Tier -->
+                        <rect x="64" y="46" width="132" height="50" rx="12" fill="url(#cakeTopGrad)"/>
+                        
+                        <!-- Top Tier Dripping Frosting -->
+                        <path d="M64 54 Q 64 44 76 44 L 184 44 Q 196 44 196 54 L 196 62 Q 186 73 176 61 Q 166 75 156 61 Q 144 72 132 61 Q 120 75 108 61 Q 96 72 84 61 Q 72 72 64 62 Z" fill="url(#frostingGrad)"/>
+
+                        <!-- Decorative Cherries / Berries on Top -->
+                        <circle cx="84" cy="43" r="5.5" fill="#be123c"/>
+                        <circle cx="130" cy="42" r="6" fill="#f59e0b"/>
+                        <circle cx="176" cy="43" r="5.5" fill="#be123c"/>
+                    </svg>
+                </div>
+
+                <!-- Birthday Person Photo Reveal Container (Shown after candle is blown out) -->
+                <div id="birthdayPhotoReveal" class="hidden opacity-0 scale-90 transition-all duration-700 w-64 h-64 my-2 flex-col items-center justify-center relative">
+                    <!-- Ambient Glow Behind Photo -->
+                    <div class="absolute inset-2 bg-gradient-to-tr from-amber-400/40 via-rose-500/40 to-purple-500/40 rounded-3xl blur-xl animate-pulse pointer-events-none"></div>
+                    
+                    <!-- Luxury Polaroid / Framed Photo Card -->
+                    <div class="relative w-56 h-60 rounded-2xl p-2.5 bg-gradient-to-br from-amber-200 via-white to-rose-200 shadow-[0_15px_35px_rgba(0,0,0,0.5)] rotate-1 hover:rotate-0 transition-transform duration-300 flex flex-col">
+                        <div class="relative w-full h-44 rounded-xl overflow-hidden bg-purple-950 flex items-center justify-center">
+                            <img id="birthdayPersonPhoto"
+                                src="./assets/dip.jpg"
+                                onerror="this.onerror=null;this.src='./assets/dip.jpg';"
+                                alt="Foto Ulang Tahun"
+                                class="w-full h-full object-cover">
+                            <!-- Crown & Sparkle Badge -->
+                            <div class="absolute top-2 right-2 w-8 h-8 rounded-full bg-amber-400/90 text-purple-950 flex items-center justify-center text-sm shadow-md">
+                                👑
+                            </div>
+                        </div>
+                        <div class="pt-2 pb-0.5 text-center">
+                            <p id="photoCaptionName" class="font-script text-2xl text-purple-950 font-bold leading-none">
+                                diparptr • Ke-24
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Candle & Photo Control Buttons -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                    <button id="blowBtn" onclick="blowCandle()"
+                        class="px-6 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-purple-950 font-bold text-sm shadow-lg active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
+                        <span>🌬️ Tiup Lilin</span>
+                    </button>
+                    <button id="relightBtn" onclick="relightCandle()"
+                        class="hidden px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-amber-200 font-semibold text-xs sm:text-sm border border-amber-300/30 active:scale-95 transition-all cursor-pointer">
+                        <span>🎂 Lihat Kue Lagi</span>
+                    </button>
+                </div>
+                <p id="candleStatusText" class="text-xs text-purple-200/75 mt-3">
+                    Klik kue atau tekan tombol di atas untuk meniup lilin!
+                </p>
+            </div>
+
+            <!-- Right Column: Personal Greeting Letter -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-10 relative overflow-hidden">
+                <!-- Decorative corner quotes -->
+                <div class="absolute top-4 right-6 font-serif text-7xl text-amber-300/15 select-none pointer-events-none">”</div>
+                
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-xl shadow-md">
+                        💌
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-white">Kartu Ucapan Spesial</h3>
+                        <p class="text-xs text-amber-300/80">Ditulis sepenuh hati untuk hari bahagiamu</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-purple-100/95 leading-relaxed text-base sm:text-lg font-normal">
+                    <p id="greetingSalutation" class="font-semibold text-amber-200">
+                        Untuk diparptr,
+                    </p>
+                    <p id="greetingMessageBody" class="whitespace-pre-line">
+                        Selamat bertambah usia ke-24! Di hari yang penuh kebahagiaan ini, semoga semesta selalu melimpahkan kesehatan, tawa yang tak pernah padam, serta langkah yang dimudahkan menuju setiap impian besarmu.
+
+Terima kasih telah menjadi sosok yang luar biasa dan membawa banyak warna indah. Teruslah bersinar, tumbuh semakin hebat, dan bahagia selalu di setiap babak kehidupanmu!
+                    </p>
+                </div>
+
+                <div class="mt-8 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs text-purple-300/70">Dengan doa & hangatnya pelukan,</p>
+                        <p id="greetingSender" class="font-script text-2xl sm:text-3xl text-amber-300 mt-0.5">
+                            ilhamrizqial
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: INTERACTIVE WISHES FLIP CARDS GALLERY -->
+        <section class="mb-12">
+            <div class="text-center mb-8">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Doa & Harapan Terbaik</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+                    Ketuk Kartu untuk Membuka Harapan ✨
+                </h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card 1: Kesehatan -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card p-6 flex flex-col items-center justify-center border-emerald-400/30">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-3xl mb-4 animate-float-slow">
+                                🌿
+                            </div>
+                            <h4 class="font-serif text-xl font-bold text-white">Kesehatan</h4>
+                            <p class="text-xs text-emerald-200/80 mt-2">Ketuk untuk melihat doa</p>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-emerald-800/90 to-teal-950/95 border border-emerald-400/40 p-6 flex flex-col items-center justify-center shadow-xl">
+                            <span class="text-2xl mb-2">💚</span>
+                            <h4 class="font-serif font-bold text-emerald-200 mb-2">Sehat Jiwa & Raga</h4>
+                            <p class="text-sm text-emerald-50/90 leading-relaxed">
+                                Semoga selalu dikaruniai tubuh yang bugar, pikiran yang tenang, dan energi positif setiap hari.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Kebahagiaan -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card p-6 flex flex-col items-center justify-center border-rose-400/30">
+                            <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-3xl mb-4 animate-float-fast">
+                                💖
+                            </div>
+                            <h4 class="font-serif text-xl font-bold text-white">Kebahagiaan</h4>
+                            <p class="text-xs text-rose-200/80 mt-2">Ketuk untuk melihat doa</p>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-rose-800/90 to-pink-950/95 border border-rose-400/40 p-6 flex flex-col items-center justify-center shadow-xl">
+                            <span class="text-2xl mb-2">🥰</span>
+                            <h4 class="font-serif font-bold text-rose-200 mb-2">Senyum Tak Berujung</h4>
+                            <p class="text-sm text-rose-50/90 leading-relaxed">
+                                Semoga harimu selalu dikelilingi orang-orang tulus yang menyayangimu dan alasan untuk tertawa.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Kesuksesan -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card p-6 flex flex-col items-center justify-center border-amber-400/30">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-3xl mb-4 animate-float-slow">
+                                🏆
+                            </div>
+                            <h4 class="font-serif text-xl font-bold text-white">Kesuksesan</h4>
+                            <p class="text-xs text-amber-200/80 mt-2">Ketuk untuk melihat doa</p>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-amber-700/90 to-orange-950/95 border border-amber-400/40 p-6 flex flex-col items-center justify-center shadow-xl">
+                            <span class="text-2xl mb-2">🌟</span>
+                            <h4 class="font-serif font-bold text-amber-200 mb-2">Karier & Rezeki Lancar</h4>
+                            <p class="text-sm text-amber-50/90 leading-relaxed">
+                                Semoga setiap kerja kerasmu membuahkan hasil gemilang dan pintu rezeki terbuka lebar dari segala arah.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Mimpi Tercapai -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card p-6 flex flex-col items-center justify-center border-purple-400/30">
+                            <div class="w-16 h-16 rounded-2xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-3xl mb-4 animate-float-fast">
+                                🚀
+                            </div>
+                            <h4 class="font-serif text-xl font-bold text-white">Mimpi Tercapai</h4>
+                            <p class="text-xs text-purple-200/80 mt-2">Ketuk untuk melihat doa</p>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-indigo-800/90 to-purple-950/95 border border-purple-400/40 p-6 flex flex-col items-center justify-center shadow-xl">
+                            <span class="text-2xl mb-2">🌠</span>
+                            <h4 class="font-serif font-bold text-purple-200 mb-2">Wujudkan Cita-Cita</h4>
+                            <p class="text-sm text-purple-50/90 leading-relaxed">
+                                Semoga tahun ini menjadi saksi terwujudnya satu per satu harapan dan impian yang selama ini kamu doakan.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: PAPAN DOA & HARAPAN INTERAKTIF (WISH JAR) -->
+        <section id="wishBoardSection" class="mb-14">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden border-amber-400/25">
+                <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -top-20 -right-20 w-56 h-56 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Header Papan Doa -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
+                            <span>🌠 Wish Jar & Papan Harapan</span>
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+                            Doa & Harapan Spesial di Usia <span id="wishAgeTitle" class="text-amber-300">Ke-24</span>
+                        </h3>
+                        <p class="text-sm text-purple-200/80 mt-1">
+                            Tuliskan harapan terbaikmu atau doa spesial untuk <span id="wishRecipientInline" class="font-semibold text-amber-200">diparptr</span> agar diaminkan bersama!
+                        </p>
+                    </div>
+
+                    <button onclick="amenAllWishes()"
+                        class="self-start md:self-center shrink-0 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-110 text-purple-950 font-bold text-sm shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
+                        <span>🤲 Aamiin-kan Semua Doa</span>
+                        <span id="amenCounterBadge" class="px-2 py-0.5 rounded-full bg-purple-950/20 text-purple-950 text-xs font-extrabold">0</span>
+                    </button>
+                </div>
+
+                <!-- Tombol Aksi Magis: Panggil Bintang Jatuh & Terbangkan Lentera Doa -->
+                <div class="flex flex-wrap items-center gap-3 mb-7 p-4 rounded-2xl bg-gradient-to-r from-indigo-950/60 via-purple-900/40 to-amber-950/40 border border-amber-300/20">
+                    <div class="flex-1 min-w-[200px]">
+                        <p class="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+                            <span>✨ Ritual Harapan Malam Ulang Tahun</span>
+                        </p>
+                        <p class="text-[11px] text-purple-200/75 mt-0.5">
+                            Kirimkan harapanmu ke langit malam dengan bintang jatuh atau lentera doa bercahaya!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="summonShootingStars()"
+                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
+                            <span>🌠 Panggil Bintang Jatuh</span>
+                        </button>
+                        <button type="button" onclick="releasePrayerLanterns()"
+                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
+                            <span>🏮 Terbangkan Lentera Doa</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Input Doa & Harapan -->
+                <form id="wishForm" onsubmit="addNewWish(event)" class="bg-white/5 border border-white/15 rounded-2xl p-4 sm:p-5 mb-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                        <div class="sm:col-span-4">
+                            <label for="wishAuthorInput" class="block text-xs font-semibold text-amber-200/90 mb-1.5">
+                                Dari Siapa
+                            </label>
+                            <input type="text" id="wishAuthorInput" maxlength="35" placeholder="Nama kamu (misal: diparptr)"
+                                class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-300/50 focus:outline-none focus:border-amber-400 text-sm">
+                        </div>
+                        <div class="sm:col-span-6">
+                            <label for="wishTextInput" class="block text-xs font-semibold text-amber-200/90 mb-1.5">
+                                Tulis Doa atau Harapan
+                            </label>
+                            <input type="text" id="wishTextInput" required maxlength="220" placeholder="Semoga di usia 24 tahun ini makin sukses, sehat, dan bahagia..."
+                                class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-300/50 focus:outline-none focus:border-amber-400 text-sm">
+                        </div>
+                        <div class="sm:col-span-2 flex items-end">
+                            <button type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>✨ Kirim</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Daftar Kartu Doa & Harapan -->
+                <div id="wishesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Kartu doa akan dirender lewat JavaScript -->
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- ZONA SERU: ditampilkan langsung di bawah Doa & Harapan -->
+        <section id="zonaSeruEmbedded" class="mt-16 scroll-mt-8">
+          <style>
+#zonaSeruEmbedded *{box-sizing:border-box}
+#zonaSeruEmbedded{color-scheme:dark;--ink:#f8f7ff;--muted:#c8c1df;--gold:#fbd477;--line:rgba(255,255,255,.13)}
+#zonaSeruEmbedded{padding:36px 0 12px;background:radial-gradient(circle at 12% 15%,#3c1c65 0,transparent 32%),radial-gradient(circle at 88% 30%,#4a174e 0,transparent 30%),linear-gradient(145deg,#090817,#130d2b 55%,#090817);color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;overflow-x:hidden}
+#zonaSeruEmbedded .ambient{position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(95px);opacity:.22;pointer-events:none;z-index:-1}#zonaSeruEmbedded .ambient-one{background:#a855f7;top:10%;left:-130px}#zonaSeruEmbedded .ambient-two{background:#f43f5e;right:-140px;bottom:5%}
+#zonaSeruEmbedded .topbar{max-width:1120px;margin:auto;padding:24px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}#zonaSeruEmbedded .back-link{color:#fbd477;text-decoration:none;font-size:.9rem;font-weight:700}#zonaSeruEmbedded .back-link:hover{text-decoration:underline}#zonaSeruEmbedded .top-tag{font-size:.7rem;letter-spacing:.17em;color:#e9d5ff;font-weight:800}
+#zonaSeruEmbedded .page-shell{width:min(1120px,calc(100% - 32px));margin:0 auto 50px}#zonaSeruEmbedded .hero{text-align:center;padding:38px 12px 44px;position:relative}#zonaSeruEmbedded .hero-kicker{display:inline-block;padding:8px 15px;border:1px solid #fbd47755;border-radius:999px;background:#fbbf2418;color:#ffe6a6;font-size:.78rem;font-weight:800;letter-spacing:.05em}#zonaSeruEmbedded .hero h1{font-family:"Playfair Display",serif;font-size:clamp(3rem,8vw,5.6rem);margin:16px 0 10px;line-height:1.05}#zonaSeruEmbedded .hero h1 span{background:linear-gradient(90deg,#fef3c7,#f9a8d4,#c4b5fd);color:transparent;background-clip:text}#zonaSeruEmbedded .hero p{max-width:650px;margin:0 auto;color:var(--muted);line-height:1.8}#zonaSeruEmbedded .hero-sparkles{color:#fcd34d;letter-spacing:.5em;margin-top:18px;animation:sparkle 2s ease-in-out infinite alternate}
+#zonaSeruEmbedded .feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}#zonaSeruEmbedded .panel{position:relative;padding:26px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,rgba(31,27,58,.88),rgba(18,16,39,.92));box-shadow:0 18px 55px #0005;backdrop-filter:blur(14px);overflow:hidden}#zonaSeruEmbedded .panel:before{content:"";position:absolute;width:180px;height:180px;right:-100px;top:-110px;background:#c084fc30;border-radius:50%;filter:blur(25px);pointer-events:none}#zonaSeruEmbedded .section-heading{position:relative}#zonaSeruEmbedded .eyebrow{font-size:.68rem;letter-spacing:.16em;color:#fbd477;font-weight:800}#zonaSeruEmbedded .section-heading h2{font-family:"Playfair Display",serif;font-size:1.55rem;margin:8px 0}#zonaSeruEmbedded .section-heading p{font-size:.87rem;color:var(--muted);line-height:1.65;margin:0}
+#zonaSeruEmbedded .wheel-panel{text-align:center}#zonaSeruEmbedded .wheel-wrap{width:238px;height:238px;margin:30px auto 20px;position:relative}#zonaSeruEmbedded .fortune-wheel{width:100%;height:100%;border-radius:50%;border:8px solid #f9d77a;box-shadow:0 0 0 5px #ffffff12,0 0 35px #fbbf2466,inset 0 0 18px #0008;background:conic-gradient(#f472b6 0 45deg,#8b5cf6 45deg 90deg,#38bdf8 90deg 135deg,#34d399 135deg 180deg,#fbbf24 180deg 225deg,#fb7185 225deg 270deg,#a78bfa 270deg 315deg,#f97316 315deg 360deg);transition:transform 4s cubic-bezier(.12,.78,.12,1);position:relative}#zonaSeruEmbedded .fortune-wheel:after{content:"";position:absolute;inset:18px;border:1px dashed #fff9;border-radius:50%}#zonaSeruEmbedded .wheel-pointer{position:absolute;z-index:3;top:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid #fff1b8;filter:drop-shadow(0 3px 3px #0008)}#zonaSeruEmbedded .wheel-center{position:absolute;z-index:2;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff4d6;color:#52245e;border:5px solid #f6c65c;font-size:1.6rem;box-shadow:0 3px 12px #0007}
+#zonaSeruEmbedded .primary-button, #zonaSeruEmbedded .secondary-button{border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(100deg,#fbbf24,#fb7185,#a78bfa);color:#24133d;font-weight:800;font-family:inherit;font-size:.85rem;cursor:pointer;box-shadow:0 8px 24px #a855f744;transition:transform .2s,filter .2s}#zonaSeruEmbedded .primary-button:hover, #zonaSeruEmbedded .secondary-button:hover{transform:translateY(-2px);filter:brightness(1.08)}#zonaSeruEmbedded .primary-button:active, #zonaSeruEmbedded .secondary-button:active{transform:scale(.97)}#zonaSeruEmbedded .primary-button:disabled{opacity:.6;cursor:wait}#zonaSeruEmbedded .result-box{margin-top:16px;min-height:58px;padding:14px;border:1px solid #c4b5fd38;border-radius:16px;background:#a78bfa12;color:#f3e8ff;font-size:.9rem;line-height:1.6}#zonaSeruEmbedded .small-note{font-size:.72rem;color:#aaa2c8;margin:12px 0 0}
+#zonaSeruEmbedded .quiz-panel form{margin-top:18px}#zonaSeruEmbedded .question{border:0;border-top:1px solid var(--line);padding:15px 0 4px;margin:0}#zonaSeruEmbedded .question legend{font-weight:800;font-size:.85rem;margin-bottom:10px;color:#fff}#zonaSeruEmbedded .question label{display:flex;align-items:center;gap:9px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffffff08;color:#ded8ef;font-size:.82rem;cursor:pointer;transition:background .2s}#zonaSeruEmbedded .question label:hover{background:#a78bfa20}#zonaSeruEmbedded .question input{accent-color:#c084fc}#zonaSeruEmbedded .quiz-panel .primary-button{margin-top:12px;width:100%}
+#zonaSeruEmbedded .journal-panel{grid-column:1/-1}#zonaSeruEmbedded .journal-panel form{margin-top:20px}#zonaSeruEmbedded .field-label{display:block;color:#fbd477;font-size:.78rem;font-weight:800;margin:14px 0 7px}#zonaSeruEmbedded select, #zonaSeruEmbedded textarea{width:100%;border:1px solid #ffffff25;border-radius:13px;background:#100d26;color:#f8f7ff;padding:12px 14px;font:inherit;font-size:.86rem;outline:none}#zonaSeruEmbedded select:focus, #zonaSeruEmbedded textarea:focus{border-color:#c4b5fd;box-shadow:0 0 0 3px #a78bfa20}#zonaSeruEmbedded textarea{resize:vertical;min-height:100px}#zonaSeruEmbedded textarea::placeholder{color:#827b9f}#zonaSeruEmbedded .form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}#zonaSeruEmbedded .form-footer span{font-size:.72rem;color:#a9a1c5}#zonaSeruEmbedded .journal-heading{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}#zonaSeruEmbedded .journal-heading h3{margin:0;font-family:"Playfair Display",serif}#zonaSeruEmbedded .text-button{border:0;background:transparent;color:#fda4af;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer}#zonaSeruEmbedded .journal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#zonaSeruEmbedded .journal-entry{padding:14px;border:1px solid var(--line);border-radius:15px;background:#ffffff08}#zonaSeruEmbedded .entry-meta{display:flex;justify-content:space-between;gap:10px;color:#fbd477;font-size:.72rem;font-weight:800;margin-bottom:8px}#zonaSeruEmbedded .entry-text{font-size:.85rem;color:#e9e4f7;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}#zonaSeruEmbedded .delete-entry{border:0;background:transparent;color:#fda4af;cursor:pointer;font-size:.72rem}#zonaSeruEmbedded .empty-state{grid-column:1/-1;color:#aaa2c8;font-size:.83rem;text-align:center;padding:18px}
+#zonaSeruEmbedded .closing-card{display:flex;align-items:center;gap:18px;margin-top:24px;padding:22px;border:1px solid #fbd47735;border-radius:22px;background:linear-gradient(100deg,#7c2d1230,#6b21a830,#83184330)}#zonaSeruEmbedded .closing-icon{font-size:2.2rem}#zonaSeruEmbedded .closing-card h2{font-family:"Playfair Display",serif;margin:0 0 5px;font-size:1.2rem}#zonaSeruEmbedded .closing-card p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.6}#zonaSeruEmbedded .closing-card .secondary-button{margin-left:auto;white-space:nowrap;text-decoration:none;display:inline-block}#zonaSeruEmbedded footer{text-align:center;color:#817a9e;font-size:.72rem;padding:28px 0 0}
+@keyframes sparkle{from{opacity:.55;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}
+@media(max-width:760px){#zonaSeruEmbedded .feature-grid{grid-template-columns:1fr}#zonaSeruEmbedded .journal-panel{grid-column:auto}#zonaSeruEmbedded .journal-list{grid-template-columns:1fr}#zonaSeruEmbedded .closing-card{align-items:flex-start;flex-wrap:wrap}#zonaSeruEmbedded .closing-card .secondary-button{margin-left:0}#zonaSeruEmbedded .top-tag{font-size:.58rem}#zonaSeruEmbedded .panel{padding:21px}#zonaSeruEmbedded .wheel-wrap{width:215px;height:215px}}
+@media(prefers-reduced-motion:reduce){#zonaSeruEmbedded *, #zonaSeruEmbedded *:before, #zonaSeruEmbedded *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+#zonaSeruEmbedded /* Tombol musik di Zona Seru */
+.seru-audio-button{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.09);color:#ffe6a6;font:700 .78rem "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 8px 24px #0003;transition:background .2s,transform .2s}#zonaSeruEmbedded .seru-audio-button:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}#zonaSeruEmbedded .seru-audio-button:active{transform:scale(.97)}#zonaSeruEmbedded .seru-audio-button span:first-child{font-size:1rem}@media(max-width:560px){#zonaSeruEmbedded .topbar{flex-wrap:wrap}#zonaSeruEmbedded .top-tag{order:3;width:100%;text-align:center}#zonaSeruEmbedded .seru-audio-button{margin-left:auto}}
+
+          </style>
+          <div class="page-shell">
+    <section class="hero">
+      <div class="hero-kicker">🎉 Waktunya seru-seruan!</div>
+      <h1>Zona <span>Seru</span></h1>
+      <p>Putar keberuntungan, jawab kuis ringan, dan simpan hal-hal kecil yang bikin hari ini berarti.</p>
+      <div class="hero-sparkles" aria-hidden="true">✦　✧　✦　✧　✦</div>
+    </section>
+    <section class="feature-grid">
+      <article class="panel wheel-panel">
+        <div class="section-heading">
+          <span class="eyebrow">01 · RANDOM FUN</span>
+          <h2>Roda Keberuntungan 🎡</h2>
+          <p>Putar roda untuk mendapatkan ide kecil yang menyenangkan.</p>
+        </div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div id="fortuneWheel" class="fortune-wheel" role="img" aria-label="Roda keberuntungan dengan delapan warna"></div>
+          <div class="wheel-center">✨</div>
+        </div>
+        <button id="spinButton" class="primary-button" type="button">Putar Roda ✨</button>
+        <div id="fortuneResult" class="result-box" aria-live="polite">Hasil tantanganmu akan muncul di sini.</div>
+        <p class="small-note">Tidak ada tekanan—ambil yang cocok, abaikan yang tidak.</p>
+      </article>
+
+      <article class="panel quiz-panel">
+        <div class="section-heading">
+          <span class="eyebrow">02 · MINI QUIZ</span>
+          <h2>Vibe Check Hari Ini 💫</h2>
+          <p>Pilih jawaban yang paling menggambarkan suasana hatimu.</p>
+        </div>
+        <form id="vibeQuiz">
+          <fieldset class="question">
+            <legend>1. Kalau hari ini punya warna, kamu pilih…</legend>
+            <label><input type="radio" name="q1" value="0" required><span>💙 Biru — tenang</span></label>
+            <label><input type="radio" name="q1" value="1"><span>💛 Kuning — ceria</span></label>
+            <label><input type="radio" name="q1" value="2"><span>💜 Ungu — penuh ide</span></label>
+          </fieldset>
+          <fieldset class="question">
+            <legend>2. Hadiah kecil yang paling kamu mau?</legend>
+            <label><input type="radio" name="q2" value="0" required><span>🛌 Istirahat tanpa gangguan</span></label>
+            <label><input type="radio" name="q2" value="1"><span>🍰 Makanan favorit</span></label>
+            <label><input type="radio" name="q2" value="2"><span>🌄 Jalan-jalan sebentar</span></label>
+          </fieldset>
+          <fieldset class="question">
+            <legend>3. Musik yang cocok untuk menemani hari ini?</legend>
+            <label><input type="radio" name="q3" value="0" required><span>🎧 Lagu santai</span></label>
+            <label><input type="radio" name="q3" value="1"><span>💃 Lagu yang bikin semangat</span></label>
+            <label><input type="radio" name="q3" value="2"><span>🌙 Lagu sedih</span></label>
+          </fieldset>
+          <button class="primary-button" type="submit">Lihat Vibe-ku 💜</button>
+        </form>
+        <div id="quizResult" class="result-box" aria-live="polite">Jawab tiga pertanyaan untuk melihat pesan kecilmu.</div>
+      </article>
+
+      <article class="panel journal-panel">
+        <div class="section-heading">
+          <span class="eyebrow">03 · LITTLE MOMENTS</span>
+          <h2>Jurnal Hal Baik 🌷</h2>
+          <p>Catat satu hal yang kamu syukuri hari ini. Catatan tersimpan di browser ini.</p>
+        </div>
+        <form id="gratitudeForm">
+          <label class="field-label" for="moodSelect">Suasana hati</label>
+          <select id="moodSelect">
+            <option value="😊 Bahagia">😊 Bahagia</option>
+            <option value="😌 Tenang">😌 Tenang</option>
+            <option value="🥹 Terharu">🥹 Terharu</option>
+            <option value="⚡ Bersemangat">⚡ Bersemangat</option>
+            <option value="🌧️ Butuh istirahat">🌧️ Butuh istirahat</option>
+          </select>
+          <label class="field-label" for="gratitudeInput">Satu hal baik hari ini</label>
+          <textarea id="gratitudeInput" rows="4" maxlength="300" placeholder="Contoh: bisa tertawa bareng teman, makan enak, atau berhasil menyelesaikan sesuatu..." required></textarea>
+          <div class="form-footer">
+            <span id="charCount">0/300</span>
+            <button class="primary-button" type="submit">Simpan Catatan 💾</button>
+          </div>
+        </form>
+        <div class="journal-heading">
+          <h3>Jejak hal baikmu</h3>
+          <button id="clearJournal" class="text-button" type="button">Hapus semua</button>
+        </div>
+        <div id="journalList" class="journal-list" aria-live="polite">
+          <p class="empty-state">Belum ada catatan. Mulai dari satu hal kecil hari ini ✨</p>
+        </div>
+      </article>
+    </section>
+    <section class="closing-card">
+      <div class="closing-icon">🎂</div>
+      <div>
+        <h2>Ingat, hari ini juga tentang kamu.</h2>
+        <p>Rayakan hal-hal kecil, istirahat saat perlu, dan terus bertumbuh dengan caramu sendiri.</p>
+      </div>
+      <a href="#wishBoardSection" class="secondary-button">Kembali ke doa & harapan 🤲</a>
+    </section>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-purple-300/60 pt-6 border-t border-white/10">
+            Dibuat khusus untuk merayakan hari spesialmu 🎉 • Kartu ucapan dan foto dibuat khusus untukmu.
+        </footer>
+    </main>
+
+    <!-- Custom Toast Notification (Replaces alert()) -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div class="bg-amber-400 text-purple-950 font-bold text-sm px-6 py-3 rounded-full shadow-2xl flex items-center gap-2">
+            <span id="toastIcon">✅</span>
+            <span id="toastText">Link ucapan berhasil disalin!</span>
+        </div>
+    </div>
+
+    <audio id="customBirthdayAudio" src="./assets/Alex Crichton - What If I Call (Lyrics) (1).mp3" preload="auto"></audio>
+    <script src="script.js"></script>
+    <script>
+(() => {
+  "use strict";
+
+  const challenges = [
+    "Kirim pesan baik kepada seseorang yang kamu sayangi 💌",
+    "Luangkan 10 menit untuk menikmati lagu favoritmu 🎧",
+    "Minum segelas air dan beri tubuhmu jeda 💧",
+    "Ambil foto momen kecil yang ingin kamu kenang 📸",
+    "Coba makanan atau minuman yang sudah lama kamu inginkan 🍰",
+    "Tulis satu hal yang kamu banggakan dari dirimu 🌟",
+    "Keluar sebentar dan hirup udara segar 🌿",
+    "Istirahat sejenak tanpa merasa bersalah ☁️"
+  ];
+
+  const wheel = document.getElementById("fortuneWheel");
+  const spinButton = document.getElementById("spinButton");
+  const fortuneResult = document.getElementById("fortuneResult");
+  let spinning = false;
+  let rotation = 0;
+
+  spinButton.addEventListener("click", () => {
+    if (spinning) return;
+    spinning = true;
+    spinButton.disabled = true;
+    const chosen = Math.floor(Math.random() * challenges.length);
+    rotation += 1440 + (360 - (chosen * 45 + 22.5));
+    wheel.style.transform = `rotate(${rotation}deg)`;
+    fortuneResult.textContent = "Roda sedang berputar… ✨";
+    window.setTimeout(() => {
+      fortuneResult.textContent = `🎁 Tantanganmu: ${challenges[chosen]}`;
+      spinButton.disabled = false;
+      spinning = false;
+    }, 4100);
+  });
+
+  const quizForm = document.getElementById("vibeQuiz");
+  const quizResult = document.getElementById("quizResult");
+  quizForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(quizForm);
+    if (!data.has("q1") || !data.has("q2") || !data.has("q3")) {
+      quizResult.textContent = "Lengkapi semua pilihan dulu, ya 💜";
+      return;
+    }
+    const score = Number(data.get("q1")) + Number(data.get("q2")) + Number(data.get("q3"));
+    const outcomes = [
+      ["🌙 The Gentle Soul", "Kamu sedang butuh ruang yang tenang. Pelan-pelan saja; istirahat juga bagian dari bertumbuh."],
+      ["🌻 The Sunshine", "Energi ceriamu sedang bersinar. Bagikan sedikit kebaikan itu, tapi jangan lupa isi ulang energimu."],
+      ["✨ The Dreamer", "Pikiranmu penuh kemungkinan. Catat satu ide dan mulai dari langkah kecil yang realistis."]
+    ];
+    const result = outcomes[score % outcomes.length];
+    quizResult.textContent = `${result[0]} — ${result[1]}`;
+  });
+
+  const STORAGE_KEY = "birthday_fun_zone_gratitude_v1";
+  const form = document.getElementById("gratitudeForm");
+  const moodSelect = document.getElementById("moodSelect");
+  const input = document.getElementById("gratitudeInput");
+  const count = document.getElementById("charCount");
+  const list = document.getElementById("journalList");
+  const clearButton = document.getElementById("clearJournal");
+
+  function loadEntries() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed.slice(0, 30) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  let entries = loadEntries();
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    } catch {
+      alert("Penyimpanan browser penuh atau tidak tersedia. Catatan belum bisa disimpan.");
+    }
+  }
+
+  function renderEntries() {
+    list.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "Belum ada catatan. Mulai dari satu hal kecil hari ini ✨";
+      list.appendChild(empty);
+      return;
+    }
+    entries.forEach((entry) => {
+      const card = document.createElement("article");
+      card.className = "journal-entry";
+      const meta = document.createElement("div");
+      meta.className = "entry-meta";
+      const mood = document.createElement("span");
+      mood.textContent = entry.mood;
+      const date = document.createElement("span");
+      date.textContent = entry.date;
+      meta.append(mood, date);
+
+      const text = document.createElement("p");
+      text.className = "entry-text";
+      text.textContent = entry.text;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "delete-entry";
+      remove.textContent = "Hapus catatan";
+      remove.addEventListener("click", () => {
+        entries = entries.filter((item) => item.id !== entry.id);
+        persist();
+        renderEntries();
+      });
+      card.append(meta, text, remove);
+      list.appendChild(card);
+    });
+  }
+
+  input.addEventListener("input", () => {
+    count.textContent = `${input.value.length}/300`;
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    entries.unshift({
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      mood: moodSelect.value,
+      text,
+      date: new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date())
+    });
+    entries = entries.slice(0, 30);
+    persist();
+    renderEntries();
+    form.reset();
+    count.textContent = "0/300";
+  });
+
+  clearButton.addEventListener("click", () => {
+    if (!entries.length) return;
+    if (!window.confirm("Hapus semua catatan jurnal di browser ini?")) return;
+    entries = [];
+    persist();
+    renderEntries();
+  });
+
+  renderEntries();
+})();
+
+
+    </script>
+</body>
+</html>
